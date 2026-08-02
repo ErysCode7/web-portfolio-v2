@@ -1,0 +1,16 @@
+name: Setup
+description: Install pnpm + Node from .node-version and restore the dependency cache.
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+
+    - uses: actions/setup-node@v6
+      with:
+        # Single source of truth — the same file fnm/mise and Vercel read.
+        node-version-file: .node-version
+        cache: pnpm
+
+    - shell: bash
+      run: pnpm install --frozen-lockfile

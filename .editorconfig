@@ -1,0 +1,18 @@
+# Biome formats ts/tsx/js/json/css. This file covers what Biome does not:
+# YAML and Markdown. Keep it minimal — it is a gap-filler, not a style guide.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.md]
+# Markdown uses trailing double-space for hard breaks.
+trim_trailing_whitespace = false
+
+[*.{yml,yaml}]
+indent_size = 2

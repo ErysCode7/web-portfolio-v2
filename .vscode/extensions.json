@@ -1,0 +1,6 @@
+{
+  "recommendations": ["biomejs.biome", "bradlc.vscode-tailwindcss"],
+  // Prettier and ESLint extensions will silently fight Biome on save.
+  // This repo has neither installed; unrecommending them prevents the conflict.
+  "unwantedRecommendations": ["esbenp.prettier-vscode", "dbaeumer.vscode-eslint"]
+}

@@ -1,0 +1,12 @@
+{
+  // Three keys for the toolchain, one for Tailwind v4. Nothing else —
+  // personal editor preferences do not belong in a shared repo.
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.organizeImports.biome": "explicit"
+  },
+
+  // Tailwind v4 has no JS config, so the extension needs to be pointed at the CSS entry.
+  "tailwindCSS.experimental.configFile": "app/globals.css"
+}

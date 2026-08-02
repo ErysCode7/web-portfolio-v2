@@ -1,0 +1,13 @@
+# Normalize line endings so a Windows contributor cannot produce a whole-file diff.
+* text=auto eol=lf
+
+# Keep the lockfile out of PR diffs and out of language statistics.
+pnpm-lock.yaml linguist-generated=true -diff
+
+# Binary assets: never diff, never merge.
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.png   binary
+*.jpg   binary
+*.ico   binary

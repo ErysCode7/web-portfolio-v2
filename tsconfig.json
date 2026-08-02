@@ -1,0 +1,49 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+
+    "strict": true,
+
+    // Every array/record index becomes `T | undefined`. The content arrays are
+    // this app's spine; an out-of-range index is a silently blank section.
+    "noUncheckedIndexedAccess": true,
+
+    // `{ description: undefined }` stops being assignable to `{ description?: string }`.
+    // This is the flag that prevents a partial Metadata object from blanking an
+    // inherited value by setting a key to undefined instead of omitting it.
+    "exactOptionalPropertyTypes": true,
+
+    // Forces `import type`, guaranteeing type imports are erased. Matters for
+    // keeping 'use client' leaves from dragging server-only types into a bundle.
+    "verbatimModuleSyntax": true,
+
+    // Deliberately OFF: erasableSyntaxOnly. It exists to guarantee Node
+    // type-stripping compatibility. Turbopack/SWC compiles this app, so it buys
+    // nothing and reduces to a style opinion (no enums) wearing a compiler flag.
+
+    "plugins": [{ "name": "next" }],
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules", ".next", "out"]
+}

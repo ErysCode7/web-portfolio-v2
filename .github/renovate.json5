@@ -1,0 +1,61 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['config:recommended', ':dependencyDashboard', ':semanticCommits'],
+
+  timezone: 'Europe/Berlin',
+  schedule: ['before 9am on monday'],
+  prConcurrentLimit: 3,
+  semanticCommitType: 'chore',
+  semanticCommitScope: 'deps',
+
+  // The lockfile is refreshed monthly on its own; transitive drift should not
+  // arrive as a surprise inside an unrelated PR.
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['before 9am on the first day of the month'],
+    automerge: true,
+  },
+
+  packageRules: [
+    {
+      // One PR a week for all tooling patch/minor. Automerged on green CI —
+      // these are tools, not shipped code, and CI has to pass either way.
+      matchDepTypes: ['devDependencies'],
+      matchUpdateTypes: ['patch', 'minor'],
+      groupName: 'dev tooling',
+      automerge: true,
+    },
+    {
+      // The five packages where a minor bump can change rendered output.
+      // Never grouped, never automerged, one PR each — so a regression has
+      // exactly one candidate cause.
+      matchPackageNames: ['next', 'react', 'react-dom', 'typescript', 'tailwindcss'],
+      groupName: null,
+      automerge: false,
+      minimumReleaseAge: '3 days',
+    },
+    {
+      // Radix can change the rendered DOM, which changes the a11y tree.
+      // Grouped for review convenience, never automerged.
+      matchPackageNames: ['radix-ui', '/^@radix-ui//'],
+      groupName: 'radix',
+      automerge: false,
+    },
+    {
+      // TypeScript 7.1 is the release that restores the programmatic API and
+      // unblocks the TS-API tooling ecosystem. Flag it loudly rather than
+      // letting it arrive as a routine bump.
+      matchPackageNames: ['typescript'],
+      matchUpdateTypes: ['minor'],
+      addLabels: ['ts-api-watch'],
+      prBodyNotes: [
+        'TS 7.1 restores the programmatic compiler API. Once it lands, re-evaluate whether `experimental.useTypeScriptCli` is still required in next.config.ts.',
+      ],
+    },
+    {
+      matchUpdateTypes: ['major'],
+      automerge: false,
+      dependencyDashboardApproval: true,
+    },
+  ],
+}

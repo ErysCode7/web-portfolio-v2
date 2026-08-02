@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A force-push should not leave four redundant runs queued behind it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Turbopack + Next telemetry off: noise in logs, and a network call in CI.
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  # Lint + typecheck + unit tests. Identical to the `pnpm verify` you run locally
+  # and to the pre-push hook, so "passes locally, fails in CI" is not a category.
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm verify
+
+  # Runs in parallel with verify — a type error and a build error are independent
+  # failures and you want to see both on the first run, not one after the other.
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+
+      - name: Restore Turbopack cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('**/*.ts', '**/*.tsx', 'app/globals.css') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      - run: pnpm build
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: |
+            .next
+            !.next/cache
+          retention-days: 1
+
+  lighthouse:
+    name: lighthouse
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: next-build
+          path: .next
+
+      # Assertions split by determinism, not by importance:
+      #   error  -> resource budgets, a11y, seo, console errors  (same input, same result)
+      #   warn   -> performance score, LCP, TBT                  (+/-15 on shared runners)
+      # Gating on the noisy ones is how a team learns to ignore the whole report.
+      - run: pnpm lhci
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: .lighthouseci
+          retention-days: 7

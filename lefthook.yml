@@ -1,0 +1,40 @@
+# Hook speed is the whole design constraint. A hook you wait on is a hook you
+# start bypassing with --no-verify, and a bypassed hook is worse than no hook
+# because it creates false confidence.
+#
+# Measured on this repo (189 staged files):
+#   pre-commit  111ms   Biome, staged files only
+#   commit-msg  272ms   commitlint
+#   pre-push    ~5s     the full verify, identical to CI
+#
+# Binaries are invoked directly from node_modules/.bin rather than through
+# `pnpm exec`. That is not stylistic: pnpm exec added 365ms to Biome (476ms vs
+# 111ms) and 1001ms to commitlint (1273ms vs 272ms) in measurement, purely in
+# package-manager resolution. Over a day of commits that is the entire
+# difference between a hook you keep and a hook you start bypassing.
+#
+# tsc and tests deliberately do NOT run on pre-commit. Your editor already
+# surfaces type errors in real time; making you wait for them at commit time
+# buys nothing and is the most common cause of the --no-verify habit.
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: biome
+      # --staged filters to staged files natively. That is why there is no
+      # lint-staged in this repo: it would be a Node process and a config file
+      # to reimplement a built-in flag.
+      run: ./node_modules/.bin/biome check --staged --write --no-errors-on-unmatched
+      stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: ./node_modules/.bin/commitlint --edit {1}
+
+pre-push:
+  jobs:
+    - name: verify
+      # Byte-identical to the CI job, so "passes locally, fails in CI" is not a
+      # category of problem that can occur.
+      run: pnpm verify

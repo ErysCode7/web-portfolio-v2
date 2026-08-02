@@ -1,0 +1,297 @@
+@import "tailwindcss";
+
+/* Tailwind v4 has no JS config. Dark mode is a custom variant, and the
+   attribute form is used so next-themes can drive it from <html data-theme>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ==========================================================================
+   PALETTE
+   Dark is the default. Light is re-derived, not inverted — the accent shifts
+   because #0A84FF only reaches 3.1:1 on a near-white ground, below AA.
+   Order matters: media query first, explicit [data-theme] last, so the user's
+   toggle always beats the OS preference in both directions.
+   ========================================================================== */
+:root {
+  --bg: #08090a;
+  --surface: #101113;
+  --elevated: #17181b;
+  --hairline: rgb(255 255 255 / 0.08);
+  --hairline-strong: rgb(255 255 255 / 0.16);
+  --fg: #f5f5f7;
+  --fg-muted: rgb(245 245 247 / 0.66);
+  --fg-faint: rgb(245 245 247 / 0.4);
+  --accent: #0a84ff;
+  --accent-ink: #ffffff;
+  --accent-wash: rgb(10 132 255 / 0.12);
+  --positive: #30d158;
+  --inner-highlight: rgb(255 255 255 / 0.1);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #fbfbfd;
+    --surface: #ffffff;
+    --elevated: #ffffff;
+    --hairline: rgb(17 18 24 / 0.1);
+    --hairline-strong: rgb(17 18 24 / 0.2);
+    --fg: #111218;
+    --fg-muted: rgb(17 18 24 / 0.68);
+    --fg-faint: rgb(17 18 24 / 0.44);
+    --accent: #0060df; /* 5.5:1 on --bg. #0A84FF would be 3.1:1. */
+    --accent-ink: #ffffff;
+    --accent-wash: rgb(0 96 223 / 0.08);
+    --positive: #1b8b3a;
+    --inner-highlight: rgb(17 18 24 / 0.06);
+  }
+}
+
+:root[data-theme="light"] {
+  --bg: #fbfbfd;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --hairline: rgb(17 18 24 / 0.1);
+  --hairline-strong: rgb(17 18 24 / 0.2);
+  --fg: #111218;
+  --fg-muted: rgb(17 18 24 / 0.68);
+  --fg-faint: rgb(17 18 24 / 0.44);
+  --accent: #0060df;
+  --accent-ink: #ffffff;
+  --accent-wash: rgb(0 96 223 / 0.08);
+  --positive: #1b8b3a;
+  --inner-highlight: rgb(17 18 24 / 0.06);
+}
+
+:root[data-theme="dark"] {
+  --bg: #08090a;
+  --surface: #101113;
+  --elevated: #17181b;
+  --hairline: rgb(255 255 255 / 0.08);
+  --hairline-strong: rgb(255 255 255 / 0.16);
+  --fg: #f5f5f7;
+  --fg-muted: rgb(245 245 247 / 0.66);
+  --fg-faint: rgb(245 245 247 / 0.4);
+  --accent: #0a84ff;
+  --accent-ink: #ffffff;
+  --accent-wash: rgb(10 132 255 / 0.12);
+  --positive: #30d158;
+  --inner-highlight: rgb(255 255 255 / 0.1);
+}
+
+/* ==========================================================================
+   THEME — the single token source. Every utility in the app is generated here.
+   `inline` is required: these reference other custom properties, and without it
+   the var() would resolve where the theme var is defined rather than where it
+   is used.
+   ========================================================================== */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-faint: var(--fg-faint);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-wash: var(--accent-wash);
+  --color-positive: var(--positive);
+  --color-inner-highlight: var(--inner-highlight);
+
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* Zero font files. At 12px uppercase with 0.08em tracking these faces are
+     functionally indistinguishable, and a second webfont would cost ~25% of
+     the entire JS budget. See the plan's design/performance conflict #7. */
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@theme {
+  /* Type scale: 12 / 14 / 16 / 18 / 21 / 28 / 40 / 56 / 80, fluid above 16.
+     Tracking tightens as size increases — never ship default tracking on
+     large text. Each entry carries its own line-height and tracking so a
+     size choice can't be made without them. */
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.08em;
+
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.5;
+
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.55;
+  --text-sm--letter-spacing: -0.01em;
+
+  --text-body: clamp(1rem, 0.975rem + 0.12vw, 1.125rem);
+  --text-body--line-height: 1.6;
+
+  --text-lead: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.012em;
+
+  --text-h3: clamp(1.375rem, 1.23rem + 0.7vw, 1.75rem);
+  --text-h3--line-height: 1.15;
+  --text-h3--letter-spacing: -0.025em;
+
+  --text-h2: clamp(1.75rem, 1.42rem + 1.55vw, 2.5rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.028em;
+
+  --text-h1: clamp(2.125rem, 1.6rem + 2.5vw, 3.5rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.032em;
+
+  --text-display: clamp(2.75rem, 7vw, 5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.035em;
+
+  /* No --spacing-* overrides. Tailwind v4's default --spacing is 0.25rem,
+     which IS the 4px grid the brief asks for: p-1=4, p-2=8, p-6=24, p-32=128.
+     Redefining it would replace a working dynamic scale with a fixed list. */
+
+  /* Apple-style corner harmony: inner radius = outer radius − padding. */
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-panel: 20px;
+  --radius-frame: 28px;
+
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --container-measure: 68ch;
+  --container-page: 1120px;
+}
+
+/* ==========================================================================
+   REDUCED MOTION
+
+   Declared before the reveal rules below, not after. The two blocks are on
+   mutually exclusive media queries so they can never both apply, but ordering
+   the universal selector first keeps specificity ascending through the file —
+   which is what makes the cascade readable rather than something you have to
+   simulate in your head.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* The one legitimate use of !important in the codebase: a reduced-motion
+     kill switch has to beat every utility and inline style unconditionally,
+     including ones added later. The rule stays enabled everywhere else. */
+  /* biome-ignore-start lint/complexity/noImportantStyles: reduced-motion override must win over all utilities */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+  /* biome-ignore-end lint/complexity/noImportantStyles: end */
+}
+
+/* ==========================================================================
+   SCROLL REVEAL — CSS only, zero JavaScript.
+
+   The brief asks for a 24px rise + fade with a 60ms sibling stagger. The usual
+   implementation is an IntersectionObserver that sets opacity:0 up front, which
+   has two failure modes this avoids entirely: content is invisible if the
+   script fails, and the hero (the LCP element) gets delayed by a scroll
+   listener that has not run yet.
+
+   A view-progress timeline needs no script at all. Where it is unsupported the
+   @supports block never applies, so content is simply visible — the correct
+   degradation. The hero is never wrapped in this: it is above the fold and is
+   the LCP element.
+
+   Stagger comes from shifting each sibling's entry range rather than a delay,
+   because a view timeline is driven by scroll position, not by time.
+   ========================================================================== */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+
+    .reveal-group > * {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+
+    .reveal-group > *:nth-child(2) {
+      animation-range: entry 4% entry 49%;
+    }
+    .reveal-group > *:nth-child(3) {
+      animation-range: entry 8% entry 53%;
+    }
+    .reveal-group > *:nth-child(4) {
+      animation-range: entry 12% entry 57%;
+    }
+    .reveal-group > *:nth-child(n + 5) {
+      animation-range: entry 16% entry 61%;
+    }
+  }
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+@layer base {
+  html {
+    /* Next 16 removed the automatic suppression of smooth scrolling during
+       route changes. Without the data attribute below, navigating between
+       routes animate-scrolls and reads as broken. This is the documented
+       opt-in — see app/layout.tsx, which sets it. */
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Headings carry weight and balance by default so a section can never ship
+     with browser-default tracking on large type. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+}
