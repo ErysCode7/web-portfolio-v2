@@ -7,6 +7,25 @@
     "source.organizeImports.biome": "explicit"
   },
 
+  // The per-language block is not redundant with the key above. A
+  // language-specific setting outranks a plain one even from a LOWER scope, so a
+  // `"[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" }` in
+  // anyone's personal user settings silently wins over the workspace default and
+  // reformats every save with semicolons and double quotes. Restating the
+  // formatter per language is the only thing that outranks it, because
+  // language-specific workspace beats language-specific user.
+  //
+  // Style itself is NOT configured here — it lives in biome.jsonc
+  // (semicolons: asNeeded, quoteStyle: single) so the editor, the pre-commit
+  // hook and CI cannot disagree.
+  "[typescript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[typescriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[javascript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[javascriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[json]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[jsonc]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[css]": { "editor.defaultFormatter": "biomejs.biome" },
+
   // Tailwind v4 has no JS config, so the extension needs to be pointed at the CSS entry.
   "tailwindCSS.experimental.configFile": "app/globals.css"
 }
