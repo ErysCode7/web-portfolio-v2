@@ -2,9 +2,9 @@ import { SiteNav } from '@/components/interactive/site-nav'
 import { About } from '@/components/sections/about'
 import { Contact } from '@/components/sections/contact'
 import { Experience } from '@/components/sections/experience'
+import Footer from '@/components/sections/footer'
 import { Hero } from '@/components/sections/hero'
 import { Playground } from '@/components/sections/playground'
-import { SiteFooter } from '@/components/sections/site-footer'
 import { Skills } from '@/components/sections/skills'
 import { Work } from '@/components/sections/work'
 import { site } from '@/lib/site'
@@ -17,11 +17,6 @@ const NAV_LINKS = [
   { href: '#contact', label: 'Contact' },
 ]
 
-/**
- * Server component. Every section below is also a server component; the only
- * client JavaScript on this page comes from the six leaves in
- * components/interactive/, each imported by exactly one section.
- */
 export default function HomePage() {
   return (
     <>
@@ -41,7 +36,7 @@ export default function HomePage() {
         <Contact />
       </main>
 
-      <SiteFooter />
+      <Footer />
     </>
   )
 }
